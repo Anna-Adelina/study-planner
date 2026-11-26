@@ -21,3 +21,8 @@ export interface Task {
 }
 
 export type NewTask = Omit<Task, 'id' | 'completed'>;
+
+export type PriorityFilter = Priority | 'all';
+
+export const isPriority = (value: unknown): value is Priority =>
+  value === 'low' || value === 'medium' || value === 'high';

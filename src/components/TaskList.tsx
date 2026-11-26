@@ -1,4 +1,4 @@
-import { useTaskContext } from '../hooks/useTaskContext';
+import { useTaskFilters } from '../hooks/useTaskFilters';
 import type { LoadStatus } from '../hooks/useTasks';
 import type { Task } from '../types/task';
 import TaskItem from './TaskItem';
@@ -16,7 +16,7 @@ interface TaskListProps {
 }
 
 function TaskList({ tasks, status, error, isEmpty, onRetry, onSelect, onToggle, onDelete }: TaskListProps) {
-  const { filter } = useTaskContext();
+  const { status: statusFilter, priority } = useTaskFilters();
 
   // Поки запит виконується — показуємо індикатор завантаження
   if (status === 'loading') {
@@ -45,8 +45,9 @@ function TaskList({ tasks, status, error, isEmpty, onRetry, onSelect, onToggle, 
   }
 
   const visibleTasks = tasks.filter((task) => {
-    if (filter === 'completed') return task.completed;
-    if (filter === 'active') return !task.completed;
+    if (statusFilter === 'completed' && !task.completed) return false;
+    if (statusFilter === 'active' && task.completed) return false;
+    if (priority !== 'all' && task.priority !== priority) return false;
     return true;
   });
 

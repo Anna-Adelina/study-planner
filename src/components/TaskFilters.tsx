@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useTaskContext } from '../hooks/useTaskContext';
-import type { FilterMode, Task } from '../types/task';
+import { useTaskFilters } from '../hooks/useTaskFilters';
+import { priorityLabels } from '../types/task';
+import type { FilterMode, Priority, PriorityFilter, Task } from '../types/task';
 import './TaskFilters.scss';
 
 const filters: { value: FilterMode; label: string }[] = [
@@ -16,11 +18,13 @@ interface TaskFiltersProps {
 }
 
 function TaskFilters({ tasks, onClearCompleted }: TaskFiltersProps) {
-  const { filter, setFilter, showToast } = useTaskContext();
+  const { showToast } = useTaskContext();
+  // фільтри беремо з URL, а не зі state
+  const { status, priority, isFiltered, setStatus, setPriority, reset } =
+    useTaskFilters();
   const [isConfirming, setIsConfirming] = useState(false);
   const [isClearing, setIsClearing] = useState(false);
 
-  // derived state
   const completedCount = tasks.filter((task) => task.completed).length;
   const showConfirm = isConfirming && completedCount > 0;
 
@@ -46,15 +50,35 @@ function TaskFilters({ tasks, onClearCompleted }: TaskFiltersProps) {
           key={item.value}
           type="button"
           className={
-            item.value === filter
-              ? 'task-filters__button task-filters__button--active' //активна кнопка
+            item.value === status
+              ? 'task-filters__button task-filters__button--active'
               : 'task-filters__button'
           }
-          onClick={() => setFilter(item.value)}
+          onClick={() => setStatus(item.value)}
         >
           {item.label}
         </button>
       ))}
+
+      <select
+        className="task-filters__select"
+        aria-label="Фільтр за пріоритетом"
+        value={priority}
+        onChange={(e) => setPriority(e.target.value as PriorityFilter)}
+      >
+        <option value="all">Усі пріоритети</option>
+        {(Object.keys(priorityLabels) as Priority[]).map((p) => (
+          <option key={p} value={p}>
+            {priorityLabels[p]}
+          </option>
+        ))}
+      </select>
+
+      {isFiltered && (
+        <button type="button" className="task-filters__reset" onClick={reset}>
+          Скинути
+        </button>
+      )}
 
       {showConfirm ? (
         <>
