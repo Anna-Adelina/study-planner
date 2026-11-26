@@ -1,3 +1,4 @@
+import { getAccessToken } from './tokenStore';
 //Значення береться зі змінної оточення VITE_API_URL
 const BASE_URL: string | undefined = import.meta.env.VITE_API_URL;  
 
@@ -20,25 +21,34 @@ interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   signal?: AbortSignal;
+  auth?: boolean;
 }
 
 export async function request<T>(
   path: string,
-  { method = 'GET', body, signal }: RequestOptions = {},
+  { method = 'GET', body, signal, auth = false }: RequestOptions = {},
 ): Promise<T> {
   if (!BASE_URL) {
     throw new Error('VITE_API_URL не задано. Перевір файл .env');
   }
 
+    const headers: Record<string, string> = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+
+  // Єдине місце, де формується Authorization header
+  if (auth) {
+    const token = getAccessToken();
+    if (!token) throw new HttpError(401, 'Потрібна авторизація');
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   const response = await fetch(`${BASE_URL}${path}`, {
     method,
     signal, // Передаємо сигнал скасування, щоб можна було перервати запит (наприклад, при виході зі сторінки)
-    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
-  //fetch не кидає помилку 404/500 сам. 
-  // if перехоплює відповідь і кидає об'єкт HttpError із кодом статусу (response.status), 
   if (!response.ok) {
     throw new HttpError(response.status, `Помилка сервера (${response.status})`);
   }

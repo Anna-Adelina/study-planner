@@ -4,13 +4,16 @@ import { BrowserRouter } from 'react-router';
 import './styles/main.scss';
 import App from './App.tsx';
 import { TaskProvider } from './context/TaskProvider.tsx';
+import { AuthProvider } from './context/AuthProvider.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <TaskProvider>
-        <App />
-      </TaskProvider>
+      <AuthProvider>
+        <TaskProvider>
+          <App />
+        </TaskProvider>
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 );
