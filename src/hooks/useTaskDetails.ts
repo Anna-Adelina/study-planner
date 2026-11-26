@@ -3,7 +3,7 @@ import { isAbortError } from '../api/httpClient';
 import { toErrorMessage } from '../api/errorMessage';
 import { taskRepository } from '../repositories/taskRepository';
 import type { LoadStatus } from './useTasks';
-import type { Task } from '../types/task';
+import type { NewTask, Task } from '../types/task';
 
 interface DetailsState {
   status: LoadStatus;
@@ -39,5 +39,15 @@ export function useTaskDetails(taskId: number) {
     setReloadKey((key) => key + 1);
   };
 
-  return { ...state, retry };
+  // PATCH: після відповіді накладаємо зміни на завдання у state без перезавантаження
+  const updateTask = async (values: NewTask): Promise<void> => {
+    const applied = await taskRepository.update(taskId, values);
+    setState((prev) =>
+      prev.task
+        ? { ...prev, task: { ...prev.task, ...values, ...applied } }
+        : prev,
+    );
+  };
+
+  return { ...state, retry, updateTask };
 }

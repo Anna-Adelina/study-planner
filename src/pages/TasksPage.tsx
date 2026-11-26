@@ -1,42 +1,61 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import TaskForm from '../components/TaskForm';
-import TaskStats from '../components/TaskStats';
-import TaskFilters from '../components/TaskFilters';
-import TaskList from '../components/TaskList';
 import Pagination from '../components/Pagination';
+import TaskFilters from '../components/TaskFilters';
+import TaskFormDialog from '../components/TaskFormDialog';
+import TaskList from '../components/TaskList';
+import TaskStats from '../components/TaskStats';
 import { useTaskContext } from '../hooks/useTaskContext';
 import { useTasks } from '../hooks/useTasks';
+import { toNewTask } from '../schemas/taskSchema';
+import type { TaskFormData } from '../schemas/taskSchema';
+import type { Task } from '../types/task';
+import './TasksPage.scss';
+
+// null = діалог закритий
+type DialogState = { mode: 'create' } | { mode: 'edit'; task: Task } | null;
 
 function TasksPage() {
-  const { editingId, cancelEdit } = useTaskContext();
+  const { showToast } = useTaskContext();
   const navigate = useNavigate();
+  const [dialog, setDialog] = useState<DialogState>(null);
 
   const {
     tasks, status, error, isEmpty, total, page, totalPages,
     goToPage, retry, createTask, toggleTask, updateTask, deleteTask, clearCompleted,
   } = useTasks();
 
-  const editingTask = tasks.find((task) => task.id === editingId) ?? null;
   const activeCount = tasks.filter((task) => !task.completed).length;
 
   useEffect(() => {
     document.title = `Study Planner — ${activeCount} active tasks`;
   }, [activeCount]);
 
-  const handleDelete = async (id: number) => {
-    await deleteTask(id);
-    if (editingId === id) cancelEdit();
+  const handleSubmit = async (data: TaskFormData) => {
+    const values = toNewTask(data);
+    if (dialog?.mode === 'edit') {
+      await updateTask(dialog.task.id, values);
+      showToast('Зміни збережено');
+    } else {
+      await createTask(values);
+      showToast('Завдання створено');
+    }
   };
 
   return (
     <>
-      <TaskForm
-        key={editingTask?.id ?? 'new'}
-        editingTask={editingTask}
-        onCreate={createTask}
-        onUpdate={updateTask}
-      />
+      <div className="tasks-page__toolbar">
+        <h2 className="tasks-page__title">Завдання</h2>
+        <button
+          className="tasks-page__add"
+          type="button"
+          aria-label="Додати завдання"
+          title="Додати завдання"
+          onClick={() => setDialog({ mode: 'create' })}
+        >
+          +
+        </button>
+      </div>
 
       <TaskStats tasks={tasks} total={total} />
       <TaskFilters tasks={tasks} onClearCompleted={clearCompleted} />
@@ -47,10 +66,19 @@ function TasksPage() {
         isEmpty={isEmpty}
         onRetry={retry}
         onSelect={(task) => navigate(`/tasks/${task.id}`)}
+        onEdit={(task) => setDialog({ mode: 'edit', task })}
         onToggle={toggleTask}
-        onDelete={handleDelete}
+        onDelete={deleteTask}
       />
       <Pagination page={page} totalPages={totalPages} onPageChange={goToPage} />
+
+      <TaskFormDialog
+        open={dialog !== null}
+        mode={dialog?.mode ?? 'create'}
+        task={dialog?.mode === 'edit' ? dialog.task : undefined}
+        onClose={() => setDialog(null)}
+        onSubmit={handleSubmit}
+      />
     </>
   );
 }

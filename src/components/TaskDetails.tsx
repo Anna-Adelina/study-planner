@@ -1,6 +1,11 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
+import { useTaskContext } from '../hooks/useTaskContext';
 import { useTaskDetails } from '../hooks/useTaskDetails';
+import { toNewTask } from '../schemas/taskSchema';
+import type { TaskFormData } from '../schemas/taskSchema';
 import { priorityLabels } from '../types/task';
+import TaskFormDialog from './TaskFormDialog';
 import './TaskDetails.scss';
 
 interface TaskDetailsProps {
@@ -11,15 +16,32 @@ const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('uk-UA', { dateStyle: 'medium' });
 
 function TaskDetails({ taskId }: TaskDetailsProps) {
-  const { status, task, error, retry } = useTaskDetails(taskId);
+  const { status, task, error, retry, updateTask } = useTaskDetails(taskId);
+  const { showToast } = useTaskContext();
+  const [isEditing, setIsEditing] = useState(false);
+
+  const handleSubmit = async (data: TaskFormData) => {
+    await updateTask(toNewTask(data));
+    showToast('Зміни збережено');
+  };
 
   return (
     <section className="task-details" aria-label="Деталі завдання">
       <div className="task-details__header">
         <h2 className="task-details__heading">Деталі завдання</h2>
-        <Link className="task-details__back" to="/tasks">
-          ← До списку
-        </Link>
+        <div className="task-details__actions">
+          <button
+            className="task-details__edit"
+            type="button"
+            disabled={status !== 'success'}
+            onClick={() => setIsEditing(true)}
+          >
+            Редагувати
+          </button>
+          <Link className="task-details__back" to="/tasks">
+            ← До списку
+          </Link>
+        </div>
       </div>
 
       {status === 'loading' && (
@@ -56,6 +78,16 @@ function TaskDetails({ taskId }: TaskDetailsProps) {
           <dt className="task-details__term">Дата створення</dt>
           <dd className="task-details__value">{formatDate(task.createdAt)}</dd>
         </dl>
+      )}
+
+      {task && (
+        <TaskFormDialog
+          open={isEditing}
+          mode="edit"
+          task={task}
+          onClose={() => setIsEditing(false)}
+          onSubmit={handleSubmit}
+        />
       )}
     </section>
   );

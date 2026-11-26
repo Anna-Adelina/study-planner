@@ -6,12 +6,13 @@ import './TaskItem.scss';
 interface TaskItemProps {
   task: Task;
   onSelect: (task: Task) => void;
+  onEdit: (task: Task) => void;
   onToggle: (id: number) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
 }
 
-function TaskItem({ task, onSelect, onToggle, onDelete }: TaskItemProps) {
-  const { startEdit, showToast } = useTaskContext();
+function TaskItem({ task, onSelect, onEdit, onToggle, onDelete }: TaskItemProps) {
+  const { showToast } = useTaskContext();
   // UI state цієї картки
   const [isToggling, setIsToggling] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
@@ -92,7 +93,7 @@ function TaskItem({ task, onSelect, onToggle, onDelete }: TaskItemProps) {
           className="task-item__button"
           type="button"
           disabled={isDeleting}
-          onClick={() => startEdit(task.id)}
+          onClick={() => onEdit(task)}
         >
           Редагувати
         </button>

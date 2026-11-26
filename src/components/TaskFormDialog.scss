@@ -1,0 +1,93 @@
+.task-dialog {
+  width: min(480px, calc(100% - 32px));
+  padding: 0; // відступи всередині форми, щоб клік по затемненню не плутався з клацанням по полях
+  border: none;
+  border-radius: 8px;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  &__fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__label {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  &__input {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font: inherit;
+
+    &--invalid {
+      border-color: #c0392b;
+    }
+  }
+
+  &__error {
+    margin: 0;
+    font-size: 14px;
+    color: #c0392b;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 8px;
+
+    > * {
+      flex: 1;
+    }
+  }
+
+  &__button {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #fff;
+    font: inherit;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    &--primary {
+      border-color: transparent;
+      background: #2563eb;
+      color: #fff;
+
+      &:hover:not(:disabled) {
+        background: #1d4ed8;
+      }
+    }
+  }
+}

@@ -11,11 +11,12 @@ interface TaskListProps {
   isEmpty: boolean;
   onRetry: () => void;
   onSelect: (task: Task) => void;
+  onEdit: (task: Task) => void;
   onToggle: (id: number) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
 }
 
-function TaskList({ tasks, status, error, isEmpty, onRetry, onSelect, onToggle, onDelete }: TaskListProps) {
+function TaskList({ tasks, status, error, isEmpty, onRetry, onSelect, onEdit, onToggle, onDelete }: TaskListProps) {
   const { status: statusFilter, priority } = useTaskFilters();
 
   // Поки запит виконується — показуємо індикатор завантаження
@@ -59,7 +60,7 @@ function TaskList({ tasks, status, error, isEmpty, onRetry, onSelect, onToggle, 
   return (
     <ul className="task-list">
       {visibleTasks.map((task) => (
-        <TaskItem key={task.id} task={task} onSelect={onSelect} onToggle={onToggle} onDelete={onDelete} />
+        <TaskItem key={task.id} task={task} onSelect={onSelect} onEdit={onEdit} onToggle={onToggle} onDelete={onDelete} />
       ))}
     </ul>
   );

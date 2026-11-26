@@ -2,9 +2,6 @@ import { createContext } from 'react';
 import type { ToastMessage, ToastVariant } from '../types/toast';
 
 export interface TaskContextValue {
-  editingId: number | null;
-  startEdit: (id: number) => void;
-  cancelEdit: () => void;
   toast: ToastMessage | null;
   showToast: (message: string, variant?: ToastVariant) => void;
   dismissToast: () => void;
