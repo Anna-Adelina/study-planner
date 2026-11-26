@@ -1,17 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
 import { HttpError } from '../api/httpClient';
 import { useAuth } from '../hooks/useAuth';
 import { useTaskContext } from '../hooks/useTaskContext';
 import { loginSchema } from '../schemas/authSchema';
 import type { LoginFormData } from '../schemas/authSchema';
+import { useLocation, useNavigate } from 'react-router';
 import './LoginPage.scss';
 
 function LoginPage() {
   const { login } = useAuth();
   const { showToast } = useTaskContext();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from ?? '/tasks';
 
   const {
     register,
@@ -27,7 +29,7 @@ function LoginPage() {
     try {
       await login(data);
       showToast('Ви увійшли в акаунт');
-      navigate('/tasks', { replace: true });
+      navigate(from, { replace: true });
     } catch (error) {
       // помилка сервера (не поля): показуємо над кнопкою
       setError('root', {

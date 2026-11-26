@@ -1,0 +1,40 @@
+.profile {
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 16px;
+  background: #fff;
+  border-radius: 8px;
+
+  &__title {
+    margin: 0 0 16px;
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 16px;
+    margin: 0 0 16px;
+  }
+
+  &__term {
+    font-weight: 600;
+  }
+
+  &__value {
+    margin: 0;
+  }
+
+  &__logout {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 4px;
+    background: #c0392b;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: #a93226;
+    }
+  }
+}
