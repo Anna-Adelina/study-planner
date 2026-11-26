@@ -3,6 +3,7 @@ import { useTaskContext } from '../hooks/useTaskContext';
 import { useTaskFilters } from '../hooks/useTaskFilters';
 import { priorityLabels } from '../types/task';
 import type { FilterMode, Priority, PriorityFilter, Task } from '../types/task';
+import { useRequireAuth } from '../hooks/useRequireAuth';
 import './TaskFilters.scss';
 
 const filters: { value: FilterMode; label: string }[] = [
@@ -19,7 +20,7 @@ interface TaskFiltersProps {
 
 function TaskFilters({ tasks, onClearCompleted }: TaskFiltersProps) {
   const { showToast } = useTaskContext();
-  // фільтри беремо з URL, а не зі state
+  const ensureAuth = useRequireAuth();
   const { status, priority, isFiltered, setStatus, setPriority, reset } =
     useTaskFilters();
   const [isConfirming, setIsConfirming] = useState(false);
@@ -107,7 +108,7 @@ function TaskFilters({ tasks, onClearCompleted }: TaskFiltersProps) {
           type="button"
           className="task-filters__clear"
           disabled={completedCount === 0}
-          onClick={() => setIsConfirming(true)}
+          onClick={() => { if (ensureAuth()) setIsConfirming(true); }}
         >
           Очистити виконані
         </button>

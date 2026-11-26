@@ -84,6 +84,7 @@ export const taskRepository = {
   },
 
   async update(id: number, changes: TaskChanges): Promise<TaskChanges> {
+    assertAuthenticated();
     if (sessionTasks.has(id)) {
       rememberChanges(id, changes);
       return changes;
