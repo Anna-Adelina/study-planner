@@ -18,9 +18,12 @@ export interface Task {
   completed: boolean;
   priority: Priority;
   category: string;
+  // client-owned metadata: DummyJSON цих полів не надає, їх веде клієнт
+  createdBy: string;
+  createdAt: string; // ISO-рядок
 }
 
-export type NewTask = Omit<Task, 'id' | 'completed'>;
+export type NewTask = Omit<Task, 'id' | 'completed' | 'createdBy' | 'createdAt'>;
 
 export type PriorityFilter = Priority | 'all';
 

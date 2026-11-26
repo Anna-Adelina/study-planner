@@ -104,9 +104,9 @@ export function useTasks() {
     }));
   };
 
-  // PATCH назви + client-only поля. На сервер іде лише title,
+  // PATCH: на сервер піде title, а решту полів repository зберігає на клієнті
   const updateTask = async (id: number, values: NewTask): Promise<void> => {
-    const applied = await taskRepository.update(id, { title: values.title });
+    const applied = await taskRepository.update(id, values);
 
     setState((prev) => ({
       ...prev,

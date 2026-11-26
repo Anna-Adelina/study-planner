@@ -16,17 +16,9 @@
     font-size: 18px;
   }
 
-  &__close,
-  &__retry {
-    padding: 6px 12px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    background: #fff;
-    cursor: pointer;
-
-    &:hover {
-      background: #f0f0f0;
-    }
+  &__back {
+    color: inherit;
+    text-decoration: underline;
   }
 
   &__state {

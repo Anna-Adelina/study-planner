@@ -16,7 +16,9 @@ export interface GetAllParams {
   signal?: AbortSignal;
 }
 
-export type TaskChanges = Partial<Pick<Task, 'title' | 'completed'>>;
+export type TaskChanges = Partial<
+  Pick<Task, 'title' | 'completed' | 'description' | 'category' | 'priority'>
+>; 
 
 //DummyJSON лише імітує запити і нічого не зберігає.
 //localChanges і sessionTasks запам'ятовують зміни на час сесії й накладають їх на відповідь сервера. 
@@ -59,7 +61,7 @@ export const taskRepository = {
     return withLocalChanges(toTask(todo));
   },
 
-  async create(newTask: NewTask): Promise<Task> {
+  async create(newTask: NewTask, createdBy = 'Невідомий'): Promise<Task> {
     const created = await request<ApiTodo>('/todos/add', {
       method: 'POST',
       body: toApiPayload({ title: newTask.title, completed: false }),
@@ -67,30 +69,40 @@ export const taskRepository = {
 
     const id = sessionTasks.has(created.id) ? nextLocalId++ : created.id;
 
-    const task: Task = { ...toTask(created), ...newTask, id };
+    const task: Task = {
+      ...toTask(created),
+      ...newTask,
+      id,
+      createdBy, // client-owned metadata
+      createdAt: new Date().toISOString(), // client-owned metadata
+    };
     sessionTasks.set(id, task);
     return task;
   },
 
   async update(id: number, changes: TaskChanges): Promise<TaskChanges> {
-
     if (sessionTasks.has(id)) {
       rememberChanges(id, changes);
       return changes;
     }
 
+    // client-only поля (description, category, priority) сервер не знає
+    const { title, completed, ...clientOnly } = changes;
+    const applied: TaskChanges = { ...clientOnly };
+
     const payload: { todo?: string; completed?: boolean } = {};
-    if (changes.title !== undefined) payload.todo = changes.title;
-    if (changes.completed !== undefined) payload.completed = changes.completed;
+    if (title !== undefined) payload.todo = title;
+    if (completed !== undefined) payload.completed = completed;
 
-    const updated = await request<ApiTodo>(`/todos/${id}`, {
-      method: 'PATCH',
-      body: payload,
-    });
+    if (Object.keys(payload).length > 0) {
+      const updated = await request<ApiTodo>(`/todos/${id}`, {
+        method: 'PATCH',
+        body: payload,
+      });
+      if (title !== undefined) applied.title = updated.todo;
+      if (completed !== undefined) applied.completed = updated.completed;
+    }
 
-    const applied: TaskChanges = {};
-    if (changes.title !== undefined) applied.title = updated.todo;
-    if (changes.completed !== undefined) applied.completed = updated.completed;
     rememberChanges(id, applied);
     return applied;
   },

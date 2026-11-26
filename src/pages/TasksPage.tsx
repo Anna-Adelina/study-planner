@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router';
 import TaskForm from '../components/TaskForm';
-import TaskDetails from '../components/TaskDetails';
 import TaskStats from '../components/TaskStats';
 import TaskFilters from '../components/TaskFilters';
 import TaskList from '../components/TaskList';
@@ -10,7 +10,7 @@ import { useTasks } from '../hooks/useTasks';
 
 function TasksPage() {
   const { editingId, cancelEdit } = useTaskContext();
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const navigate = useNavigate();
 
   const {
     tasks, status, error, isEmpty, total, page, totalPages,
@@ -18,7 +18,6 @@ function TasksPage() {
   } = useTasks();
 
   const editingTask = tasks.find((task) => task.id === editingId) ?? null;
-  const selectedTask = tasks.find((task) => task.id === selectedId) ?? null;
   const activeCount = tasks.filter((task) => !task.completed).length;
 
   useEffect(() => {
@@ -39,14 +38,6 @@ function TasksPage() {
         onUpdate={updateTask}
       />
 
-      {selectedTask && (
-        <TaskDetails
-          key={`${selectedTask.id}-${selectedTask.title}-${selectedTask.completed}`}
-          task={selectedTask}
-          onClose={() => setSelectedId(null)}
-        />
-      )}
-
       <TaskStats tasks={tasks} total={total} />
       <TaskFilters tasks={tasks} onClearCompleted={clearCompleted} />
       <TaskList
@@ -55,7 +46,7 @@ function TasksPage() {
         error={error}
         isEmpty={isEmpty}
         onRetry={retry}
-        onSelect={(task) => setSelectedId(task.id)}
+        onSelect={(task) => navigate(`/tasks/${task.id}`)}
         onToggle={toggleTask}
         onDelete={handleDelete}
       />

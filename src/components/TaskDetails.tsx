@@ -1,28 +1,25 @@
+import { Link } from 'react-router';
 import { useTaskDetails } from '../hooks/useTaskDetails';
 import { priorityLabels } from '../types/task';
-import type { Task } from '../types/task';
 import './TaskDetails.scss';
 
 interface TaskDetailsProps {
-  task: Task; // знімок зі списку: звідси беремо client-only поля
-  onClose: () => void;
+  taskId: number;
 }
 
-function TaskDetails({ task, onClose }: TaskDetailsProps) {
-  const { status, task: fresh, error, retry } = useTaskDetails(task.id);
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('uk-UA', { dateStyle: 'medium' });
 
-  // title і completed — свіжі з сервера, решту API не зберігає
-  const details = fresh
-    ? { ...task, title: fresh.title, completed: fresh.completed }
-    : null;
+function TaskDetails({ taskId }: TaskDetailsProps) {
+  const { status, task, error, retry } = useTaskDetails(taskId);
 
   return (
     <section className="task-details" aria-label="Деталі завдання">
       <div className="task-details__header">
         <h2 className="task-details__heading">Деталі завдання</h2>
-        <button className="task-details__close" type="button" onClick={onClose}>
-          Закрити
-        </button>
+        <Link className="task-details__back" to="/tasks">
+          ← До списку
+        </Link>
       </div>
 
       {status === 'loading' && (
@@ -40,20 +37,24 @@ function TaskDetails({ task, onClose }: TaskDetailsProps) {
         </div>
       )}
 
-      {status === 'success' && details && (
+      {status === 'success' && task && (
         <dl className="task-details__list">
           <dt className="task-details__term">Назва</dt>
-          <dd className="task-details__value">{details.title}</dd>
+          <dd className="task-details__value">{task.title}</dd>
           <dt className="task-details__term">Опис</dt>
-          <dd className="task-details__value">{details.description || '—'}</dd>
+          <dd className="task-details__value">{task.description || '—'}</dd>
           <dt className="task-details__term">Категорія</dt>
-          <dd className="task-details__value">{details.category}</dd>
+          <dd className="task-details__value">{task.category}</dd>
           <dt className="task-details__term">Пріоритет</dt>
-          <dd className="task-details__value">{priorityLabels[details.priority]}</dd>
+          <dd className="task-details__value">{priorityLabels[task.priority]}</dd>
           <dt className="task-details__term">Статус</dt>
           <dd className="task-details__value">
-            {details.completed ? 'Виконано' : 'Не виконано'}
+            {task.completed ? 'Виконано' : 'Не виконано'}
           </dd>
+          <dt className="task-details__term">Створив</dt>
+          <dd className="task-details__value">{task.createdBy}</dd>
+          <dt className="task-details__term">Дата створення</dt>
+          <dd className="task-details__value">{formatDate(task.createdAt)}</dd>
         </dl>
       )}
     </section>
