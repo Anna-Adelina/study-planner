@@ -17,6 +17,10 @@ export function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError';
 }
 
+export function assertAuthenticated(): void {
+  if (!getAccessToken()) throw new HttpError(401, 'Потрібна авторизація');
+}
+
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;

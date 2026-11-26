@@ -1,7 +1,8 @@
-import { request } from '../api/httpClient';
+import { assertAuthenticated, request } from '../api/httpClient';
 import type { ApiTodo, TodosResponse } from '../types/api';
 import type { NewTask, Task } from '../types/task';
 import { toApiPayload, toTask } from './taskMapper';
+
 
 export interface TaskPage {
   tasks: Task[];
@@ -62,9 +63,11 @@ export const taskRepository = {
   },
 
   async create(newTask: NewTask, createdBy = 'Невідомий'): Promise<Task> {
+    assertAuthenticated();
     const created = await request<ApiTodo>('/todos/add', {
       method: 'POST',
       body: toApiPayload({ title: newTask.title, completed: false }),
+      auth: true,
     });
 
     const id = sessionTasks.has(created.id) ? nextLocalId++ : created.id;
@@ -98,6 +101,7 @@ export const taskRepository = {
       const updated = await request<ApiTodo>(`/todos/${id}`, {
         method: 'PATCH',
         body: payload,
+        auth: true,
       });
       if (title !== undefined) applied.title = updated.todo;
       if (completed !== undefined) applied.completed = updated.completed;
@@ -108,8 +112,9 @@ export const taskRepository = {
   },
 
   async delete(id: number): Promise<void> {
+    assertAuthenticated();
     if (!sessionTasks.has(id)) {
-      await request<unknown>(`/todos/${id}`, { method: 'DELETE' });
+      await request<unknown>(`/todos/${id}`, { method: 'DELETE', auth: true });
     }
     sessionTasks.delete(id);
     localChanges.delete(id);

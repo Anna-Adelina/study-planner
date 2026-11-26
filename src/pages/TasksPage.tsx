@@ -10,6 +10,8 @@ import { useTasks } from '../hooks/useTasks';
 import { toNewTask } from '../schemas/taskSchema';
 import type { TaskFormData } from '../schemas/taskSchema';
 import type { Task } from '../types/task';
+import { useAuth } from '../hooks/useAuth';
+import { useRequireAuth } from '../hooks/useRequireAuth';
 import './TasksPage.scss';
 
 // null = діалог закритий
@@ -18,6 +20,8 @@ type DialogState = { mode: 'create' } | { mode: 'edit'; task: Task } | null;
 function TasksPage() {
   const { showToast } = useTaskContext();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const ensureAuth = useRequireAuth();
   const [dialog, setDialog] = useState<DialogState>(null);
 
   const {
@@ -37,7 +41,7 @@ function TasksPage() {
       await updateTask(dialog.task.id, values);
       showToast('Зміни збережено');
     } else {
-      await createTask(values);
+      await createTask(values, user?.username);;
       showToast('Завдання створено');
     }
   };
@@ -51,7 +55,9 @@ function TasksPage() {
           type="button"
           aria-label="Додати завдання"
           title="Додати завдання"
-          onClick={() => setDialog({ mode: 'create' })}
+          onClick={() => {
+            if (ensureAuth()) setDialog({ mode: 'create' });
+          }}
         >
           +
         </button>

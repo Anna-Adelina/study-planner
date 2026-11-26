@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTaskContext } from '../hooks/useTaskContext';
 import { priorityLabels, type Task } from '../types/task';
+import { useRequireAuth } from '../hooks/useRequireAuth';
 import './TaskItem.scss';
 
 interface TaskItemProps {
@@ -13,7 +14,7 @@ interface TaskItemProps {
 
 function TaskItem({ task, onSelect, onEdit, onToggle, onDelete }: TaskItemProps) {
   const { showToast } = useTaskContext();
-  // UI state цієї картки
+  const ensureAuth = useRequireAuth();
   const [isToggling, setIsToggling] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -27,6 +28,7 @@ function TaskItem({ task, onSelect, onEdit, onToggle, onDelete }: TaskItemProps)
     .join(' ');
 
   const handleToggle = async () => {
+    if (!ensureAuth()) return;
     setIsToggling(true);
     try {
       await onToggle(task.id);
@@ -42,10 +44,9 @@ function TaskItem({ task, onSelect, onEdit, onToggle, onDelete }: TaskItemProps)
     try {
       await onDelete(task.id);
       showToast('Завдання видалено');
-      // успіх: картка зникне зі списку разом зі своїм state
     } catch {
       showToast('Не вдалося видалити завдання', 'error');
-      setIsDeleting(false); // підтвердження лишається відкритим: можна повторити
+      setIsDeleting(false); 
     }
   };
 
@@ -93,7 +94,7 @@ function TaskItem({ task, onSelect, onEdit, onToggle, onDelete }: TaskItemProps)
           className="task-item__button"
           type="button"
           disabled={isDeleting}
-          onClick={() => onEdit(task)}
+          onClick={() => { if (ensureAuth()) onEdit(task); }}
         >
           Редагувати
         </button>
@@ -114,7 +115,7 @@ function TaskItem({ task, onSelect, onEdit, onToggle, onDelete }: TaskItemProps)
                 className="task-item__button"
                 type="button"
                 disabled={isDeleting}
-                onClick={() => setIsConfirmingDelete(false)}
+                onClick={() => { if (ensureAuth()) setIsConfirmingDelete(true); }}
               >
                 Ні
               </button>

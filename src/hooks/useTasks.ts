@@ -19,12 +19,11 @@ interface TasksState {
 export function useTasks() {
   const [page, setPage] = useState(1);
   const [reloadKey, setReloadKey] = useState(0);
-  // server state: зберігається поточний стан даних із сервера
   const [state, setState] = useState<TasksState>({
-    status: 'loading',   //один із тих трьох варіантів
-    tasks: [],           //масив задач
-    total: 0,            //кількість задач
-    error: null,         //текст помилки
+    status: 'loading',  
+    tasks: [],           
+    total: 0,            
+    error: null,         
   });
 
   useEffect(() => {
@@ -77,9 +76,8 @@ export function useTasks() {
     setReloadKey((key) => key + 1);
   };
 
-  // POST: після успіху оновлюємо server state без перезавантаження сторінки.
-  const createTask = async (values: NewTask): Promise<void> => {
-    const created = await taskRepository.create(values);
+  const createTask = async (values: NewTask, createdBy?: string): Promise<void> => {
+    const created = await taskRepository.create(values, createdBy);
     setState((prev) => ({
       ...prev,
       tasks: [created, ...prev.tasks],

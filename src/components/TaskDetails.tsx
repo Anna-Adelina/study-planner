@@ -6,6 +6,7 @@ import { toNewTask } from '../schemas/taskSchema';
 import type { TaskFormData } from '../schemas/taskSchema';
 import { priorityLabels } from '../types/task';
 import TaskFormDialog from './TaskFormDialog';
+import { useRequireAuth } from '../hooks/useRequireAuth';
 import './TaskDetails.scss';
 
 interface TaskDetailsProps {
@@ -18,6 +19,7 @@ const formatDate = (iso: string) =>
 function TaskDetails({ taskId }: TaskDetailsProps) {
   const { status, task, error, retry, updateTask } = useTaskDetails(taskId);
   const { showToast } = useTaskContext();
+  const ensureAuth = useRequireAuth();
   const [isEditing, setIsEditing] = useState(false);
 
   const handleSubmit = async (data: TaskFormData) => {
@@ -34,7 +36,7 @@ function TaskDetails({ taskId }: TaskDetailsProps) {
             className="task-details__edit"
             type="button"
             disabled={status !== 'success'}
-            onClick={() => setIsEditing(true)}
+            onClick={() => { if (ensureAuth()) setIsEditing(true); }}
           >
             Редагувати
           </button>
