@@ -1,5 +1,5 @@
 import { getAccessToken } from './tokenStore';
-//Значення береться зі змінної оточення VITE_API_URL
+
 const BASE_URL: string | undefined = import.meta.env.VITE_API_URL;  
 
 export class HttpError extends Error {
@@ -12,7 +12,6 @@ export class HttpError extends Error {
   }
 }
 
-// Перевіряємо, чи запит скасували навмисне — це не помилка сервера
 export function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError';
 }
@@ -42,13 +41,13 @@ export async function request<T>(
   // Єдине місце, де формується Authorization header
   if (auth) {
     const token = getAccessToken();
-    if (!token) throw new HttpError(401, 'Потрібна авторизація');
-    headers.Authorization = `Bearer ${token}`;
+    if (!token) throw new HttpError(401, 'Потрібна авторизація'); // немає токена, запит не йде
+    headers.Authorization = `Bearer ${token}`; // токен іде в заголовок
   }
 
   const response = await fetch(`${BASE_URL}${path}`, {
     method,
-    signal, // Передаємо сигнал скасування, щоб можна було перервати запит (наприклад, при виході зі сторінки)
+    signal, 
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });

@@ -2,12 +2,11 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../hooks/useAuth';
 
 function ProtectedRoute() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth(); // питаємо в контексту: користувач увійшов?
   const location = useLocation();
 
   if (!isAuthenticated) {
-    // replace: сторінка /profile не лишається в історії, «Назад» не веде в цикл
-    // state.from: LoginPage знає, куди повернути після входу
+    // replace: «Назад» не веде в цикл; from: запам'ятовуємо, куди повернути після входу
     return (
       <Navigate
         to="/login"
@@ -17,7 +16,7 @@ function ProtectedRoute() {
     );
   }
 
-  return <Outlet />;
+  return <Outlet />;   // авторизованому показуємо вкладену сторінку (/profile)
 }
 
 export default ProtectedRoute;

@@ -22,12 +22,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const login = useCallback(async (credentials: LoginFormData) => {
     const { accessToken } = await authRepository.login(credentials);
-
-    // спершу токен у сховище, щоб /auth/me уже пішов з Bearer
-    setAccessToken(accessToken);
+ 
+    setAccessToken(accessToken);  // Зберігаємо токен, щоб httpClient міг підставляти його в запити
     try {
-      const user = await authRepository.getCurrentUser();
-      setSession({ user, accessToken });
+      const user = await authRepository.getCurrentUser(); // Забираємо дані юзера через /auth/me (вже з токеном)
+      setSession({ user, accessToken });                 // Кладемо юзера і токен разом у загальний стан сесії
     } catch (error) {
       setAccessToken(null);
       throw error;
@@ -35,7 +34,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, []);
 
   const logout = useCallback(() => {
-    setAccessToken(null);
+    setAccessToken(null);  // чистимо токен і сесію: захищені дії знову закриті 
     setSession(null);
   }, []);
 
@@ -43,7 +42,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     () => ({
       user: session?.user ?? null,
       accessToken: session?.accessToken ?? null,
-      isAuthenticated: session !== null,
+      isAuthenticated: session !== null, // увійшов = сесія існує
       login,
       logout,
     }),

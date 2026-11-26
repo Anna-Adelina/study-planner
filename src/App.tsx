@@ -10,11 +10,15 @@ import ProtectedRoute from './routes/ProtectedRoute';
 function App() {
   return (
     <Routes>
+      {/* AppLayout: спільна «рамка» (Header + Outlet) для всіх сторінок */}
       <Route element={<AppLayout />}>
         <Route index element={<Navigate to="/tasks" replace />} />
         <Route path="tasks" element={<TasksPage />} />
+        {/* Дістаємо taskId з URL-адреси за допомогою хука useParams */}
         <Route path="tasks/:taskId" element={<TaskDetailsPage />} />
         <Route path="login" element={<LoginPage />} />
+
+         {/* ProtectedRoute обгортає закриті сторінки: гостя не пустить */}
         <Route element={<ProtectedRoute />}>
           <Route path="profile" element={<ProfilePage />} />
         </Route>

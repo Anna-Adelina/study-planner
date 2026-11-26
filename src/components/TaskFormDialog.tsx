@@ -9,7 +9,7 @@ import './TaskFormDialog.scss';
 
 export interface TaskFormDialogProps {
   open: boolean;
-  mode: 'create' | 'edit';
+  mode: 'create' | 'edit'; // один компонент, два режими
   task?: Task;
   onClose: () => void;
   onSubmit: (data: TaskFormData) => Promise<void>;
@@ -42,8 +42,6 @@ interface DialogFormProps {
   onSubmit: (data: TaskFormData) => Promise<void>;
 }
 
-// Сама форма. Живе лише поки діалог відкритий, тож при кожному відкритті
-// RHF стартує з чистими defaultValues (без ручного reset).
 function DialogForm({ mode, task, titleId, onClose, onSubmit }: DialogFormProps) {
   const {
     register,
@@ -51,16 +49,15 @@ function DialogForm({ mode, task, titleId, onClose, onSubmit }: DialogFormProps)
     setError,
     formState: { errors, isSubmitting },
   } = useForm<TaskFormData>({
-    resolver: zodResolver(taskSchema),
-    defaultValues: getDefaultValues(mode, task),
+    resolver: zodResolver(taskSchema),  // правила валідації беруться зі Zod-схеми
+    defaultValues: getDefaultValues(mode, task),  // create: порожньо, edit: дані задачі
   });
 
   const submit = async (data: TaskFormData) => {
     try {
       await onSubmit(data);
-      onClose(); // успіх: закриваємо діалог
+      onClose(); 
     } catch {
-      // помилка: діалог лишається відкритим, введене не губиться
       setError('root', {
         message:
           mode === 'edit'
@@ -75,8 +72,7 @@ function DialogForm({ mode, task, titleId, onClose, onSubmit }: DialogFormProps)
       <h2 className="task-dialog__title" id={titleId}>
         {mode === 'edit' ? 'Редагування завдання' : 'Нове завдання'}
       </h2>
-
-      {/* fieldset disabled блокує всі поля, поки йде запит */}
+      {/* під час відправлення всі поля блокуються... */}
       <fieldset className="task-dialog__fieldset" disabled={isSubmitting}>
         <div className="task-dialog__field">
           <label className="task-dialog__label" htmlFor="task-title">
@@ -194,7 +190,6 @@ function TaskFormDialog({ open, mode, task, onClose, onSubmit }: TaskFormDialogP
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
-  // синхронізуємо prop open з нативним <dialog>
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
